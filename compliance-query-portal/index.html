@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣政府公開資訊查詢存證（手動查證版）</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--teal:#0f766e;--teal2:#115e59;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f8fafc;--amber:#b45309;--red:#be123c;--green:#047857}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#0f172a;color:#fff;padding:18px 16px}header .wrap,main{max-width:1080px;margin:auto}h1{font-size:20px;margin:0 0 6px}header p{margin:0;color:#cbd5e1;font-size:13px;line-height:1.6}
+main{padding:16px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.notice{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}.col3{grid-column:span 3}.col4{grid-column:span 4}.col6{grid-column:span 6}.col12{grid-column:span 12}
+@media(max-width:760px){.col3,.col4,.col6{grid-column:span 12}}
+label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px}input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:15px;background:#fff}textarea{min-height:64px}
+button{border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer}.primary{background:var(--teal);color:#fff}.primary:hover{background:var(--teal2)}.dark{background:#0f172a;color:#fff}.ghost{background:#fff;border:1px solid #cbd5e1;color:#334155}.small{padding:7px 10px;font-size:13px}button:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f1f5f9;padding:5px;border-radius:12px}.seg button{background:transparent;color:#475569}.seg button.on{background:#fff;color:var(--teal2);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.site{border:1px solid var(--line);border-radius:12px;padding:12px}.site b{font-size:14px}.site p{margin:6px 0 0;color:var(--mut);font-size:12px;line-height:1.6}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.mut{color:var(--mut);font-size:13px;line-height:1.6}.hidden{display:none!important}
+.item{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}.item.done{border-color:#a7f3d0;background:#f0fdf9}.item h3{margin:0 0 6px;font-size:16px}.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#f1f5f9;color:#475569}.badge.done{background:#d1fae5;color:#065f46}.badge.warn{background:#fef3c7;color:#92400e}
+.kw{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:10px;margin:10px 0;font-size:14px;line-height:1.7;word-break:break-all}
+.shot{max-width:100%;border:1px solid var(--line);border-radius:10px;margin-top:10px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.progress{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:var(--teal);width:0}
+.history{border-top:1px solid var(--line);padding:12px 0}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:9;max-width:92vw;text-align:center}
+a.btn{display:inline-block;text-decoration:none;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700;background:var(--teal);color:#fff}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>台灣政府公開資訊查詢存證（手動查證版）</h1>
+<p>7 個政府公開網站逐站查證、上傳真截圖、匯出 A4 PDF。資料只存在這台裝置的瀏覽器，不上傳伺服器。</p>
+</div></header>
+<main>
+<div class="notice"><b>先講清楚：</b>本頁不會自動查詢，也不會產生模擬截圖或假的「查無資料」。每一站都要你點「前往官網」實際查詢、截圖，再回來上傳並填結果；沒上傳截圖的一站就是「待查」，不能匯出成完成報告。司法院、列管污染源若出現驗證碼，請自己手動輸入。</div>
+
+<section class="card">
+<h2 style="margin-top:0">1. 建立查詢清單</h2>
+<div class="grid">
+<div class="col3"><label>查詢對象類型</label><div class="seg"><button id="typeCompany" class="on" type="button">公司／事業</button><button id="typePerson" type="button">自然人</button></div></div>
+<div class="col4"><label id="nameLabel">公司／事業單位名稱 *</label><input id="name" placeholder="例如：金石砂石股份有限公司"></div>
+<div class="col3" id="taxWrap"><label>統一編號（選填，8 碼）</label><input id="tax" maxlength="8" inputmode="numeric" placeholder="86795979"></div>
+<div class="col3" id="respWrap"><label>負責人姓名（選填）</label><input id="resp" placeholder="填了會多一組負責人關鍵字清單"></div>
+<div class="col3"><label>查詢起日（預設近 3 年）</label><input id="start" type="date"></div>
+<div class="col3"><label>查詢迄日</label><input id="end" type="date"></div>
+<div class="col6"><label>民國區間</label><div id="roc" class="mut" style="padding-top:10px"></div></div>
+</div>
+<h3>目標網站</h3>
+<div id="siteList" class="sites"></div>
+<div class="actions">
+<button class="primary" id="createBtn" type="button">建立查詢清單</button>
+<span class="mut">公司查 7 站；自然人只查適用自然人的 4 站。公司有填負責人時，每站會分「公司名＋統編」與「負責人」兩組關鍵字。</span>
+</div>
+</section>
+
+<section class="card hidden" id="runCard">
+<h2 style="margin-top:0">2. 逐站查證並上傳截圖</h2>
+<div id="runMeta" class="mut"></div>
+<div class="progress" style="margin:12px 0"><i id="bar"></i></div>
+<div id="progressText" class="mut"></div>
+<div id="items" style="margin-top:16px"></div>
+<div class="actions">
+<button class="dark" id="pdfBtn" type="button" disabled>下載合併 PDF</button>
+<span class="mut" id="pdfHint">全部站別都上傳截圖並填結果後，才能下載 PDF。</span>
+</div>
+</section>
+
+<section class="card">
+<h2 style="margin-top:0">歷史紀錄（只存在這台裝置）</h2>
+<div id="history"></div>
+<div class="actions"><button class="ghost small" id="clearHistory" type="button">清空歷史紀錄</button></div>
+</section>
+</main>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const SITES=[
+{id:'ftc',name:'公平交易委員會 — 本會行政決定',url:'https://www.ftc.gov.tw/internet/main/decision/decisionlist.aspx',fields:'關鍵字（全文／處分對象）；日期欄位填近 3 年',person:true},
+{id:'prtr',name:'環境部 — 列管污染源資料（含裁處資訊）',url:'https://prtr.moenv.gov.tw/index.html',fields:'事業名稱、統一編號、裁處日期；出現驗證碼請手動輸入',person:false},
+{id:'carbon',name:'環境部氣候變遷署 — 自願減量專案查詢',url:'https://carbonoffset.moenv.gov.tw/VoluntaryReductionView/CaseQuery',fields:'申請單位名稱／專案名稱；無日期欄位時依結果日期篩近 3 年',person:false},
+{id:'ghg',name:'環境部氣候變遷署 — 事業溫室氣體排放量平台',url:'https://ghgregistry.moenv.gov.tw/epa_ghg/Accession/PublicInformation.aspx',fields:'事業名稱／統編；只看近 3 年年度',person:false},
+{id:'osha',name:'勞動部職安署 — 重大職災公開網',url:'https://www.osha.gov.tw/48110/48417/198096/198111/198126/',fields:'關鍵字搜尋；依結果日期篩近 3 年',person:true},
+{id:'mol',name:'勞動部 — 違反勞動法令事業單位（雇主）查詢',url:'https://announcement.mol.gov.tw/',fields:'事業單位名稱（負責人）／自然人姓名、處分日期近 3 年',person:true},
+{id:'judicial',name:'司法院 — 裁判書系統',url:'https://judgment.judicial.gov.tw/FJUD/default.aspx',fields:'裁判期間填民國近 3 年、全文內容填關鍵字；驗證碼請手動輸入',person:true}
+];
+let type='company',run=null,history=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){$('toast').textContent=m;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),3200)}
+function roc(iso){if(!iso)return'';const[y,m,d]=iso.split('-').map(Number);return `${y-1911}/${String(m).padStart(2,'0')}/${String(d).padStart(2,'0')}`}
+function fmtDate(d){return d.toISOString().slice(0,10)}
+function setDates(){const e=new Date(),s=new Date(e);s.setFullYear(e.getFullYear()-3);$('start').value=fmtDate(s);$('end').value=fmtDate(e);updateRoc()}
+function updateRoc(){$('roc').textContent=($('start').value&&$('end').value)?`${roc($('start').value)} ～ ${roc($('end').value)}（西元 ${$('start').value} ～ ${$('end').value}）`:''}
+function renderSites(){
+ $('siteList').innerHTML=SITES.map(s=>{
+  const dis=type==='person'&&!s.person;
+  return `<label class="site" style="opacity:${dis?.45:1}"><input type="checkbox" class="siteCheck" value="${s.id}" ${dis?'disabled':'checked'} style="width:auto;margin-right:8px"><b>${esc(s.name)}</b><p>${esc(s.fields)}${dis?'<br>自然人不適用':''}</p></label>`}).join('');
+}
+function setType(t){type=t;$('typeCompany').classList.toggle('on',t==='company');$('typePerson').classList.toggle('on',t==='person');
+ $('nameLabel').textContent=t==='company'?'公司／事業單位名稱 *':'自然人姓名 *';
+ $('name').placeholder=t==='company'?'例如：金石砂石股份有限公司':'例如：王小明';
+ $('taxWrap').classList.toggle('hidden',t!=='company');$('respWrap').classList.toggle('hidden',t!=='company');renderSites()}
+$('typeCompany').onclick=()=>setType('company');$('typePerson').onclick=()=>setType('person');
+$('start').onchange=updateRoc;$('end').onchange=updateRoc;
+
+function saveHistory(){
+ try{localStorage.setItem('tw_compliance_manual_v1',JSON.stringify(history.slice(0,10)))}
+ catch(e){toast('裝置儲存空間不足，歷史紀錄可能無法完整保存；請先下載 PDF')}
+ renderHistory();
+}
+function loadHistory(){try{history=JSON.parse(localStorage.getItem('tw_compliance_manual_v1')||'[]')}catch(e){history=[]}renderHistory()}
+function renderHistory(){
+ $('history').innerHTML=history.length?history.map((r,i)=>`<div class="history"><b>${esc(r.name)}</b> <span class="mut">${esc(r.createdAt)}｜${r.items.filter(x=>isDone(x)).length}/${r.items.length} 站完成</span>
+ <div class="row" style="margin-top:8px"><button class="ghost small" onclick="loadRun(${i})">開啟</button><button class="ghost small" onclick="delRun(${i})">刪除</button></div></div>`).join(''):'<p class="mut">尚無紀錄。</p>';
+}
+window.loadRun=i=>{run=JSON.parse(JSON.stringify(history[i]));showRun();window.scrollTo({top:$('runCard').offsetTop-10,behavior:'smooth'})};
+window.delRun=i=>{history.splice(i,1);saveHistory();toast('已刪除該筆紀錄')};
+$('clearHistory').onclick=()=>{if(confirm('確定清空這台裝置上的全部歷史紀錄？')){history=[];saveHistory()}};
+
+$('createBtn').onclick=()=>{
+ const name=$('name').value.trim(),tax=$('tax').value.trim(),resp=$('resp').value.trim();
+ if(!name)return toast('請先輸入名稱');
+ if(type==='company'&&tax&&!/^\d{8}$/.test(tax))return toast('統一編號要 8 碼數字，或留空');
+ if(!$('start').value||!$('end').value||$('start').value>$('end').value)return toast('請確認查詢日期區間');
+ const selected=[...document.querySelectorAll('.siteCheck:checked')].map(x=>x.value);
+ if(!selected.length)return toast('請至少選一個網站');
+ const groups=type==='company'
+   ?[{label:'公司關鍵字',keyword:tax?`${name} ${tax}`:name},...(resp?[{label:'負責人關鍵字',keyword:resp}]:[])]
+   :[{label:'自然人關鍵字',keyword:name}];
+ const items=[];
+ for(const g of groups)for(const sid of selected){const s=SITES.find(x=>x.id===sid);
+  items.push({siteId:s.id,siteName:s.name,url:s.url,fields:s.fields,group:g.label,keyword:g.keyword,status:'pending',count:'',notes:'',screenshot:'',checkedAt:''})}
+ run={id:'run_'+Date.now(),type,name,tax,resp,start:$('start').value,end:$('end').value,createdAt:new Date().toLocaleString('zh-TW',{hour12:false}),items};
+ history.unshift(run);saveHistory();showRun();
+ toast(`已建立 ${items.length} 個查證項目`);
+};
+function isDone(it){return !!it.screenshot&&it.status!=='pending'&&(it.status!=='unable'||it.notes.trim())}
+function statusText(s){return{pending:'待查',none:'查無資料',found:'有資料',unable:'無法查詢'}[s]||s}
+function showRun(){
+ $('runCard').classList.remove('hidden');
+ $('runMeta').innerHTML=`<b style="color:#0f172a">${esc(run.name)}</b>${run.tax?`｜統編 ${esc(run.tax)}`:''}${run.resp?`｜負責人 ${esc(run.resp)}`:''}<br>查詢區間：西元 ${esc(run.start)} ～ ${esc(run.end)}（民國 ${roc(run.start)} ～ ${roc(run.end)}）｜建立時間 ${esc(run.createdAt)}`;
+ renderItems();
+}
+function renderItems(){
+ const done=run.items.filter(isDone).length;
+ $('bar').style.width=(run.items.length?done/run.items.length*100:0)+'%';
+ $('progressText').textContent=`完成 ${done}／${run.items.length}。完成定義：已上傳官網真截圖，且已填查詢結果。`;
+ $('pdfBtn').disabled=done!==run.items.length;
+ $('pdfHint').textContent=done===run.items.length?'全部完成，可以下載 PDF。':`還差 ${run.items.length-done} 項未完成，不能匯出成完成報告。`;
+ $('items').innerHTML=run.items.map((it,i)=>`
+ <div class="item ${isDone(it)?'done':''}">
+  <h3>${i+1}. ${esc(it.siteName)} <span class="badge ${isDone(it)?'done':'warn'}">${isDone(it)?'已完成':'待查'}</span></h3>
+  <div class="mut">${esc(it.group)}｜${esc(it.fields)}</div>
+  <div class="kw">查詢關鍵字：<b>${esc(it.keyword)}</b><br>日期：西元 ${esc(run.start)} ～ ${esc(run.end)}／民國 ${roc(run.start)} ～ ${roc(run.end)}</div>
+  <div class="row">
+    <a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">前往官網查詢</a>
+    <button class="ghost small" type="button" onclick="copyKw(${i})">複製關鍵字</button>
+    <label class="ghost small" style="display:inline-block;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;cursor:pointer">上傳官網截圖<input type="file" accept="image/*" class="hidden" onchange="uploadShot(event,${i})"></label>
+    ${it.screenshot?`<button class="ghost small" type="button" onclick="removeShot(${i})">移除截圖</button>`:''}
+  </div>
+  ${it.screenshot?`<img class="shot" src="${it.screenshot}" alt="官網查詢截圖"><div class="mut">截圖上傳時間：${esc(it.checkedAt)}</div>`:'<p class="mut">尚未上傳截圖，這一站不能算查完。</p>'}
+  <div class="grid" style="margin-top:12px">
+    <div class="col4"><label>查詢結果 *</label><select onchange="setField(${i},'status',this.value)">
+      <option value="pending" ${it.status==='pending'?'selected':''}>待查</option>
+      <option value="none" ${it.status==='none'?'selected':''}>查無資料</option>
+      <option value="found" ${it.status==='found'?'selected':''}>有資料</option>
+      <option value="unable" ${it.status==='unable'?'selected':''}>無法查詢（須寫原因）</option></select></div>
+    <div class="col3"><label>資料筆數（有資料時填）</label><input type="number" min="0" value="${esc(it.count)}" onchange="setField(${i},'count',this.value)" placeholder="例如 1"></div>
+    <div class="col6"><label>備註／無法查詢原因</label><textarea onchange="setField(${i},'notes',this.value)" placeholder="例如：需驗證碼，已手動輸入；或網站維護中">${esc(it.notes)}</textarea></div>
+  </div>
+ </div>`).join('');
+}
+window.copyKw=async i=>{try{await navigator.clipboard.writeText(run.items[i].keyword);toast('關鍵字已複製')}catch(e){toast('複製失敗，請手動複製關鍵字')}};
+window.setField=(i,k,v)=>{run.items[i][k]=v;syncRun();renderItems()};
+window.removeShot=i=>{run.items[i].screenshot='';run.items[i].checkedAt='';syncRun();renderItems()};
+window.uploadShot=(ev,i)=>{
+ const f=ev.target.files[0];if(!f)return;
+ const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{
+  const max=2000,scale=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  run.items[i].screenshot=c.toDataURL('image/jpeg',.88);
+  run.items[i].checkedAt=new Date().toLocaleString('zh-TW',{hour12:false});
+  URL.revokeObjectURL(url);syncRun();renderItems();toast('截圖已上傳，記得填查詢結果');
+ };
+ img.onerror=()=>toast('這張圖片讀不到，請換一張截圖');
+ img.src=url;
+};
+function syncRun(){const i=history.findIndex(r=>r.id===run.id);if(i>=0)history[i]=JSON.parse(JSON.stringify(run));else history.unshift(run);saveHistory()}
+
+function canvasPage(draw){const c=document.createElement('canvas');c.width=1240;c.height=1754;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);draw(x,c);return c.toDataURL('image/jpeg',.9)}
+function wrap(x,text,px,py,maxW,lh){let line='',y=py;for(const ch of String(text)){if(x.measureText(line+ch).width>maxW&&line){x.fillText(line,px,y);line=ch;y+=lh}else line+=ch}if(line)x.fillText(line,px,y);return y+lh}
+async function makePdf(){
+ if(!run||!run.items.every(isDone))return toast('還有項目未完成，不能匯出');
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+ const addImg=(src,first=false)=>{if(!first)doc.addPage();doc.addImage(src,'JPEG',0,0,210,297)};
+ const cover=canvasPage((x)=>{
+  x.fillStyle='#0f172a';x.fillRect(0,0,1240,220);x.fillStyle='#fff';x.font='bold 54px sans-serif';x.fillText('政府公開資訊查詢存證報告',70,105);
+  x.font='30px sans-serif';x.fillText('手動查證版｜每站附官網真截圖',70,165);
+  x.fillStyle='#0f172a';x.font='bold 44px sans-serif';let y=wrap(x,run.name,70,330,1100,58);
+  x.font='30px sans-serif';y+=30;
+  const lines=[`查詢對象：${run.type==='company'?'公司／事業':'自然人'}`,run.tax?`統一編號：${run.tax}`:'',run.resp?`負責人：${run.resp}`:'',
+   `查詢區間：西元 ${run.start} ～ ${run.end}`,`民國區間：${roc(run.start)} ～ ${roc(run.end)}`,`建立時間：${run.createdAt}`,
+   `查證項目：${run.items.length} 項，全部附截圖`,`查無資料：${run.items.filter(i=>i.status==='none').length} 項`,
+   `有資料：${run.items.filter(i=>i.status==='found').length} 項`,`無法查詢：${run.items.filter(i=>i.status==='unable').length} 項`].filter(Boolean);
+  for(const l of lines){y=wrap(x,l,70,y,1100,46)}
+  x.fillStyle='#64748b';x.font='24px sans-serif';wrap(x,'本報告由查詢者逐站至官網查詢後上傳截圖整理，未上傳截圖之項目不得列為查無資料。',70,1580,1100,36);
+ });
+ addImg(cover,true);
+ const summary=canvasPage((x)=>{
+  x.fillStyle='#0f172a';x.font='bold 44px sans-serif';x.fillText('查詢總覽',70,100);let y=180;
+  run.items.forEach((it,i)=>{x.font='bold 27px sans-serif';x.fillStyle='#0f172a';y=wrap(x,`${i+1}. ${it.siteName}`,70,y,1100,38);
+   x.font='25px sans-serif';x.fillStyle='#475569';y=wrap(x,`${it.group}：${it.keyword}｜結果：${statusText(it.status)}${it.count?`（${it.count} 筆）`:''}｜截圖時間：${it.checkedAt}`,90,y,1080,36);y+=18});
+ });
+ addImg(summary);
+ for(const [i,it] of run.items.entries()){
+  const page=await new Promise(resolve=>{
+   const img=new Image();img.onload=()=>resolve(canvasPage((x)=>{
+    x.fillStyle='#0f172a';x.font='bold 34px sans-serif';let y=wrap(x,`${i+1}. ${it.siteName}`,60,75,1120,44);
+    x.font='25px sans-serif';x.fillStyle='#475569';
+    y=wrap(x,`${it.group}：${it.keyword}｜結果：${statusText(it.status)}${it.count?`（${it.count} 筆）`:''}`,60,y+8,1120,36);
+    y=wrap(x,`官網：${it.url}`,60,y,1120,36);
+    y=wrap(x,`截圖上傳時間：${it.checkedAt}${it.notes?`｜備註：${it.notes}`:''}`,60,y,1120,36);
+    const top=y+20,maxW=1120,maxH=1754-top-50,sc=Math.min(maxW/img.width,maxH/img.height);
+    x.drawImage(img,60,top,img.width*sc,img.height*sc);
+   }));img.src=it.screenshot;
+  });
+  addImg(page);
+ }
+ const d=new Date(),tag=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+ doc.save(`背景調查_${run.name.replace(/[\\/:*?"<>|]/g,'_')}_${tag}.pdf`);
+ toast('PDF 已產生');
+}
+$('pdfBtn').onclick=makePdf;
+setDates();renderSites();loadHistory();
+</script>
+</body>
+</html>
